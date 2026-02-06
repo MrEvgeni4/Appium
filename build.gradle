@@ -1,0 +1,75 @@
+plugins {
+    id 'java'
+}
+
+group = 'Evgeni4'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation 'io.appium:java-client:9.2.2'
+    implementation 'org.seleniumhq.selenium:selenium-java:4.20.0'
+    testImplementation 'org.testng:testng:7.9.0'
+    implementation 'org.slf4j:slf4j-api:2.0.12'
+    implementation 'ch.qos.logback:logback-classic:1.5.3'
+    testImplementation 'io.qameta.allure:allure-testng:2.25.0'
+}
+
+test {
+    useTestNG()
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+    }
+    if (project.hasProperty('app.login')) systemProperty 'app.login', project.property('app.login')
+    if (project.hasProperty('app.password')) systemProperty 'app.password', project.property('app.password')
+    if (project.hasProperty('base.url')) systemProperty 'base.url', project.property('base.url')
+}
+
+tasks.register('runTests', Test) {
+    dependsOn testClasses
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG() {
+        suites 'src/test/resources/testng.xml'
+    }
+    outputs.upToDateWhen { false }
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams true
+    }
+    if (project.hasProperty('appLogin')) systemProperty 'app.login', project.property('appLogin')
+    if (project.hasProperty('appPassword')) systemProperty 'app.password', project.property('appPassword')
+    if (project.hasProperty('baseUrl')) systemProperty 'base.url', project.property('baseUrl')
+}
+
+tasks.register('runWebTests', Test) {
+    dependsOn testClasses
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG()
+    include 'tests/WebLoginFormTest.class'
+    outputs.upToDateWhen { false }
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams true
+    }
+    if (project.hasProperty('appLogin')) systemProperty 'app.login', project.property('appLogin')
+    if (project.hasProperty('appPassword')) systemProperty 'app.password', project.property('appPassword')
+    if (project.hasProperty('baseUrl')) systemProperty 'base.url', project.property('baseUrl')
+}
+
